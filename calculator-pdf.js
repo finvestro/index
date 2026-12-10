@@ -3,8 +3,8 @@
 var W=595,H=842;
 var HR=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
 var HB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
-function sw(s,size,bold){var t=bold?HB:HR,w=0,i,c;for(i=0;i<s.length;i++){c=s.charCodeAt(i)-32;w+=(c>=0&&c<95)?t[c]:556}return w*size/1000}
-function A(s){s=String(s==null?'':s);s=s.replace(/\u20B9\s*/g,'Rs. ').replace(/[\u2212\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[\u2022\u25CF]/g,'-').replace(/\u00A0/g,' ');return s.replace(/[^\x20-\x7E]/g,'?')}
+function sw(s,size,bold){var t=bold?HB:HR,w=0,i,c;for(i=0;i<s.length;i++){if(s.charCodeAt(i)===149){w+=350;continue}c=s.charCodeAt(i)-32;w+=(c>=0&&c<95)?t[c]:556}return w*size/1000}
+function A(s){s=String(s==null?'':s);s=s.replace(/\u20B9\s*/g,'Rs. ').replace(/[\u2212\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\u2022/g,'\u0095').replace(/\u25CF/g,'-').replace(/\u00A0/g,' ');return s.replace(/[^\x20-\x7E\u0095]/g,'?')}
 function esc(s){return s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')}
 function col(h){var r=parseInt(h.substr(1,2),16)/255,g=parseInt(h.substr(3,2),16)/255,b=parseInt(h.substr(5,2),16)/255;return r.toFixed(3)+' '+g.toFixed(3)+' '+b.toFixed(3)}
 function wrap(s,size,bold,maxw){var words=A(s).split(' '),lines=[],cur='',i,t;for(i=0;i<words.length;i++){t=cur?cur+' '+words[i]:words[i];if(sw(t,size,bold)>maxw&&cur){lines.push(cur);cur=words[i]}else cur=t}if(cur)lines.push(cur);return lines}
@@ -15,17 +15,29 @@ function build(o){
  function text(x,yt,s,size,bold,color,align){s=A(s);var xx=align==='r'?x-sw(s,size,bold):x;ops.push('BT /'+(bold?'F2':'F1')+' '+size+' Tf '+col(color||'#222222')+' rg '+xx.toFixed(2)+' '+(H-yt-size*0.85).toFixed(2)+' Td ('+esc(s)+') Tj ET')}
  var y;
  if(o.logo){var lw=150,lh=lw*ih/iw;ops.push('q '+lw+' 0 0 '+lh.toFixed(2)+' 40 '+(H-30-lh).toFixed(2)+' cm /Im1 Do Q')}else text(40,40,'finvestro',24,true,NAVY);
- text(555,30,'Finvestro - The Investment Hub',11,true,NAVY,'r');
- text(555,45,'AMFI Registered Mutual Fund Distributor',9,false,GREY,'r');
- text(555,58,'ARN-318624',10,true,'#222222','r');
- text(555,72,'Mobile: +91 8432846674 (Arun) | +91 9166646162 (Hitesh)',9,false,GREY,'r');
- text(555,85,'finvestro.com@gmail.com | finvestro.com',9,false,GREY,'r');
+ if(o.mfd){
+  text(555,30,'Calculator by finvestro.com',11,true,NAVY,'r');
+  text(555,45,'AMFI Registered Mutual Fund Distributor',9,false,GREY,'r');
+  text(555,58,'Free \u2022 No login \u2022 No sign-up',9,false,GREY,'r');
+  text(555,72,'finvestro.com/calculators.html',9,false,GREY,'r');
+ }else{
+  text(555,30,'Finvestro - The Investment Hub',11,true,NAVY,'r');
+  text(555,45,'AMFI Registered Mutual Fund Distributor',9,false,GREY,'r');
+  text(555,58,'ARN-318624',10,true,'#222222','r');
+  text(555,72,'Mobile: +91 8432846674 (Arun) | +91 9166646162 (Hitesh)',9,false,GREY,'r');
+  text(555,85,'finvestro.com@gmail.com | finvestro.com',9,false,GREY,'r');
+ }
  rect(40,108,515,3,NAVY);
  text(40,124,'INVESTMENT ILLUSTRATION',17,true,NAVY);
  text(40,148,o.plan,12,true,'#3b82f6');
  rect(40,170,515,52,'#f3f6fb');
- text(52,178,'Prepared for: '+(o.name||'-'),10,true,'#222222');
- text(52,194,'Mobile: '+(o.mobile||'-'),10,false,'#222222');
+ if(o.mfd){
+  text(52,178,'Prepared for',9,false,GREY);
+  text(52,192,o.name||'Client',11,true,'#222222');
+ }else{
+  text(52,178,'Prepared for: '+(o.name||'-'),10,true,'#222222');
+  text(52,194,'Mobile: '+(o.mobile||'-'),10,false,'#222222');
+ }
  text(543,178,'Date: '+o.date,10,false,'#222222','r');
  text(543,194,'Reference: '+o.ref,10,false,'#222222','r');
  y=240;text(40,y,'Your inputs',11,true,NAVY);line(40,y+16,555,NAVY,0.8);y+=22;
@@ -36,12 +48,16 @@ function build(o){
  y+=8;text(40,y,'Notes',10,true,NAVY);y+=14;
  wrap(o.note+' The return, inflation and period used here are assumptions entered by the user.',9,false,510).forEach(function(l){text(40,y,l,9,false,'#444444');y+=12});
  y+=8;
- var dis='Mutual fund investments are subject to market risks. Read all scheme related documents carefully. This is an illustration based on the inputs and assumed returns shown above. It is not a promise or guarantee of returns and it is not investment advice. Actual returns will vary.'+(/term/i.test(o.plan)?' Insurance is the subject matter of solicitation.':'')+' Finvestro is an AMFI Registered Mutual Fund Distributor (ARN-318624) and is not a SEBI Registered Investment Adviser.';
+ var dis='Mutual fund investments are subject to market risks. Read all scheme related documents carefully. This is an illustration based on the inputs and assumed returns shown above. It is not a promise or guarantee of returns and it is not investment advice. Actual returns will vary.'+(/term/i.test(o.plan)?' Insurance is the subject matter of solicitation.':'')+(o.mfd?' Calculator provided by Finvestro (finvestro.com).':' Finvestro is an AMFI Registered Mutual Fund Distributor (ARN-318624) and is not a SEBI Registered Investment Adviser.');
  var dl=wrap(dis,8,false,495),bh=dl.length*11+26;
  rect(40,y,515,bh,'#fff7e0');text(50,y+7,'Important',9,true,'#7a4b00');dl.forEach(function(l,i){text(50,y+20+i*11,l,8,false,'#444444')});
  line(40,792,555,'#cccccc',0.5);
- text(40,799,'Finvestro - The Investment Hub | G7, Ground Floor, Wonder Mall, Alwar, Rajasthan | finvestro.com',8,false,'#777777');
- text(40,811,'Generated at finvestro.com/calculators.html. Valid only for the inputs shown above.',8,false,'#777777');
+ if(o.mfd){
+  text(40,799,'Generated at finvestro.com/calculators.html. Valid only for the inputs shown above.',8,false,'#777777');
+ }else{
+  text(40,799,'Finvestro - The Investment Hub | finvestro.com',8,false,'#777777');
+  text(40,811,'Generated at finvestro.com/calculators.html. Valid only for the inputs shown above.',8,false,'#777777');
+ }
  var parts=[],off=[],len=0;
  function enc(s){var a=new Uint8Array(s.length),i;for(i=0;i<s.length;i++)a[i]=s.charCodeAt(i)&255;return a}
  function push(b){parts.push(b);len+=b.length}

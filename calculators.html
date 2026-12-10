@@ -127,6 +127,27 @@ body{padding-bottom:46px}
 .info{padding:20px}
 }
 .howto{margin-top:28px;background:#fff;border-radius:15px;padding:24px;box-shadow:0 5px 15px rgba(0,0,0,.08);display:grid;grid-template-columns:260px 1fr;gap:24px;align-items:center}.howto video{width:100%;border-radius:12px;background:#0b1b3f;display:block}.howto h2{color:#1e3a8a;font-size:1.4rem;margin-bottom:.5rem}.howto p{color:#444;margin-bottom:.6rem}@media (max-width:768px){.howto{grid-template-columns:1fr}.howto .hv{max-width:260px;margin:0 auto}}
+
+.pdfb{display:block;width:100%;margin-top:auto;background:transparent;color:#fff;border:2px solid rgba(255,255,255,.9);border-radius:50px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;transition:background .2s}
+.pdfb:hover{background:rgba(255,255,255,.14)}
+.mfdt{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:12px;font-size:.92rem;cursor:pointer}
+.mfdt input{width:18px;height:18px;accent-color:#fbbf24;flex:none}
+.mfdn{font-size:.78rem;opacity:.85;text-align:center;margin:4px 0 16px}
+.pm{position:fixed;inset:0;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:2000}
+.pm[hidden]{display:none}
+.pmb{position:relative;background:#fff;color:#333;border-radius:15px;padding:26px 22px 22px;width:100%;max-width:400px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.pmb h2{color:#1e3a8a;font-size:1.25rem;margin-bottom:6px;padding-right:28px}
+.pmd{font-size:.9rem;color:#555;margin-bottom:14px}
+.pmb label{display:block;font-size:.88rem;font-weight:600;color:#1e3a8a;margin:10px 0 4px}
+.pmb input[type=text],.pmb input[type=tel]{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:11px 12px;font:inherit;font-size:1rem}
+.pmb input[type=text]:focus,.pmb input[type=tel]:focus{outline:2px solid #3b82f6;border-color:#3b82f6}
+.pmc{font-size:.78rem;color:#666;margin-top:12px}
+.pmc a{color:#1e3a8a}
+.pme{color:#b91c1c;font-size:.85rem;min-height:1.2em;margin-top:8px}
+.pmgo{display:block;width:100%;margin-top:6px;background:#1e3a8a;color:#fff;border:0;border-radius:50px;padding:13px 20px;font:inherit;font-weight:700;cursor:pointer}
+.pmgo:disabled{opacity:.6;cursor:default}
+.pmx{position:absolute;top:8px;right:10px;background:none;border:0;font-size:1.7rem;line-height:1;color:#64748b;cursor:pointer;padding:4px 8px}
+.pmbot{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "How to use the Finvestro SIP calculator", "description": "A 35-second Hindi video that shows how to use the free Finvestro SIP calculator: enter the monthly SIP amount, choose the expected return and the number of years, and see the estimated value.", "thumbnailUrl": ["https://finvestro.com/how-to-use-sip-calculator.jpg"], "uploadDate": "2026-12-04", "duration": "PT35S", "contentUrl": "https://finvestro.com/how-to-use-sip-calculator.mp4", "inLanguage": "hi", "publisher": {"@type": "Organization", "name": "Finvestro – The Investment Hub", "url": "https://finvestro.com/"}}</script>
 </head>
@@ -166,8 +187,23 @@ body{padding-bottom:46px}
 <p class="s">&copy; 2026 Finvestro. All rights reserved. | <a href="privacy-policy.html">Privacy Policy</a></p>
 </footer>
 
+<div class="pm" id="pdfModal" hidden role="dialog" aria-modal="true" aria-labelledby="pmT">
+<div class="pmb">
+<button type="button" class="pmx" id="pmClose" aria-label="Close">&times;</button>
+<h2 id="pmT">Download your PDF</h2>
+<p class="pmd" id="pmD"></p>
+<label for="pmName" id="pmNameL">Your name</label>
+<input type="text" id="pmName" maxlength="60" autocomplete="name">
+<div id="pmMobW"><label for="pmMob">Mobile number</label>
+<input type="tel" id="pmMob" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number"></div>
+<input type="text" id="pmBot" class="pmbot" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="pmc" id="pmC"></p>
+<p class="pme" id="pmE" role="alert"></p>
+<button type="button" class="pmgo" id="pmGo">Download PDF</button>
+</div></div>
 <script>
 var PHONE="919166646162";
+var MFD=false;try{MFD=localStorage.getItem("fvMfd")==="1"}catch(e){}
 function inr(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
 function words(n){n=Math.round(n);if(n>=1e7)return (n/1e7).toFixed(2)+" Crore";if(n>=1e5)return (n/1e5).toFixed(2)+" Lakh";return ""}
 var CALCS=[
@@ -276,10 +312,57 @@ function render(){var c=CALCS[cur],v=vals[c.id],o=c.calc(v),h="";setHead(c);setI
   h+='<div class="bar" role="img" aria-label="Invested versus gains"><i style="width:'+a+'%;background:#bfdbfe"></i><i style="width:'+(100-a)+'%;background:#fbbf24"></i></div><div class="legend"><span><b style="background:#bfdbfe"></b>Invested</span><span><b style="background:#fbbf24"></b>Gains</span></div>'}
  h+='<dl>'+o.rows.map(function(r){return '<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>'}).join("")+'</dl><p class="note">'+o.note+'</p>';
  var msg="Hi Finvestro, I used the "+c.name+" calculator on your website. Result: "+o.label+" "+big+". I would like to talk to an expert.";
+ h+='<button type="button" class="pdfb" id="pdfBtn">&#11015; Download PDF</button><label class="mfdt"><input type="checkbox" id="mfdChk"'+(MFD?" checked":"")+'> I am an MFD / Advisor</label><p class="mfdn">No client data is sent to Finvestro.</p>';
  h+='<a class="cta" target="_blank" rel="noopener" href="https://wa.me/'+PHONE+'?text='+encodeURIComponent(msg)+'">Talk to an expert on WhatsApp</a>';
  resEl.innerHTML=h}
 buildTabs();buildInputs();render();
 window.addEventListener("hashchange",function(){var h=location.hash.slice(1);CALCS.forEach(function(k,i){if(k.id===h){cur=i;buildTabs();buildInputs();render();var t=document.getElementById("tabs");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}})});
+</script>
+<script src="calculator-pdf.js"></script>
+<script>
+/* PDF download + optional lead (Finvestro, normal mode only) */
+var LEAD_ENDPOINT="https://formsubmit.co/ajax/finvestro.com@gmail.com";  /* same FormSubmit mailbox as the home page form */
+(function(){
+var $=function(i){return document.getElementById(i)},modal=$("pdfModal"),logoData=null,busy=false;
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function p2(n){return(n<10?"0":"")+n}
+function jpgSize(u){var i=2,n=u.length;while(i<n){if(u[i]!==255){i++;continue}var m=u[i+1];if(m>=192&&m<=207&&m!==196&&m!==200&&m!==204)return[(u[i+7]<<8)|u[i+8],(u[i+5]<<8)|u[i+6]];i+=2+((u[i+2]<<8)|u[i+3])}return null}
+function loadLogo(){if(logoData!==null)return Promise.resolve(logoData);
+ return fetch("pdf-logo.jpg").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){var u=new Uint8Array(b),d=jpgSize(u);logoData=d?{bytes:u,w:d[0],h:d[1]}:false;return logoData}).catch(function(){logoData=false;return false})}
+function fv(f,x){var n=Number(x),t=f.pre?inr(n):n.toLocaleString("en-IN");if(f.suf==="yrs")t+=n===1?" year":" years";else if(f.suf==="%")t+=" %";return t}
+function setMode(){var m=!!MFD;
+ $("pmNameL").textContent=m?"Client name (optional)":"Your name";
+ $("pmMobW").hidden=m;
+ $("pmD").textContent=m?"Add your client's name to show on the PDF.":"Enter your details to download this illustration as a PDF.";
+ $("pmC").innerHTML=m?"The name is used only to print \u201cPrepared for\u201d on the PDF. Nothing is sent to Finvestro.":"By downloading, you agree that Finvestro may contact you by call or WhatsApp. <a href=\"privacy-policy.html\" target=\"_blank\" rel=\"noopener\">Privacy Policy</a>";
+ $("pmE").textContent=""}
+function openM(){setMode();modal.hidden=false;var n=$("pmName");setTimeout(function(){n.focus()},30)}
+function closeM(){modal.hidden=true;busy=false;$("pmGo").disabled=false;$("pmGo").textContent="Download PDF"}
+function track(mode,id){try{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:"pdf_download",pdf_mode:mode,calculator:id})}catch(e){}}
+function sendLead(d){if(!LEAD_ENDPOINT)return;
+ var b={_subject:"New Finvestro PDF Lead - "+d.plan,_template:"table",_captcha:"false",name:d.name,phone:d.mobile,source:"Calculator PDF download",calculator:d.plan,result:d.mainLabel+": "+d.mainValue,inputs:d.inputs.map(function(r){return r[0]+": "+r[1]}).join("; "),reference:d.ref,page:location.href};
+ try{fetch(LEAD_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(b),keepalive:true}).catch(function(){})}catch(e){}}
+function save(bytes,fn){var bl=new Blob([bytes],{type:"application/pdf"}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},5000)}
+function go(){if(busy)return;var m=!!MFD,name=$("pmName").value.replace(/\s+/g," ").trim(),mob=$("pmMob").value.replace(/\D/g,""),err=$("pmE");
+ if(!m){if(name.length<2){err.textContent="Please enter your name.";return}if(!/^[6-9]\d{9}$/.test(mob)){err.textContent="Please enter a valid 10-digit mobile number.";return}}
+ err.textContent="";busy=true;$("pmGo").disabled=true;$("pmGo").textContent="Preparing PDF...";
+ var c=CALCS[cur],v=vals[c.id],o=c.calc(v),big=o.text?o.text:inr(o.val),now=new Date(),ymd=""+now.getFullYear()+p2(now.getMonth()+1)+p2(now.getDate());
+ var d={plan:c.name+" Calculator",name:name,mobile:m?"":"+91 "+mob,mfd:m,date:p2(now.getDate())+" "+MON[now.getMonth()]+" "+now.getFullYear(),ref:"FIN-"+ymd+"-"+(1000+Math.floor(Math.random()*9000)),
+  inputs:c.f.map(function(f){return[f.label,fv(f,v[f.id])]}),mainLabel:o.label,mainValue:big,rows:o.rows,note:o.note};
+ loadLogo().then(function(lg){
+  if(lg){d.logo=lg.bytes;d.logoW=lg.w;d.logoH=lg.h}
+  var bytes=FinPDF.build(d);save(bytes,"Finvestro-"+c.id+"-illustration-"+ymd+".pdf");
+  track(m?"mfd":"client",c.id);
+  if(!m&&!$("pmBot").value)sendLead(d);
+  $("pmName").value="";$("pmMob").value="";closeM()
+ }).catch(function(){err.textContent="Sorry, the PDF could not be created. Please try again.";busy=false;$("pmGo").disabled=false;$("pmGo").textContent="Download PDF"})}
+resEl.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#pdfBtn"))openM()});
+resEl.addEventListener("change",function(e){if(e.target&&e.target.id==="mfdChk"){MFD=e.target.checked;try{localStorage.setItem("fvMfd",MFD?"1":"0")}catch(x){}}});
+$("pmClose").onclick=closeM;$("pmGo").onclick=go;
+modal.addEventListener("click",function(e){if(e.target===modal)closeM()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!modal.hidden)closeM();if(e.key==="Enter"&&!modal.hidden&&e.target&&e.target.tagName==="INPUT")go()});
+loadLogo();
+})();
 </script>
 <nav class="sbar" aria-label="Contact and social links"><a href="https://wa.me/919166646162?text=Hi%20Finvestro%2C%20I%20would%20like%20to%20know%20more%20about%20your%20services." target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><img src="social-whatsapp.png" alt="" width="44" height="44"></a><a class="gl call" href="tel:+919166646162" aria-label="Call us" title="Call us"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg></a><a href="https://www.instagram.com/finvestro/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><img src="social-instagram.png" alt="" width="44" height="44"></a><a href="https://www.facebook.com/finvestro/" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><img src="social-facebook.png" alt="" width="44" height="44"></a><a href="https://www.linkedin.com/company/finvestro/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><img src="social-linkedin.png" alt="" width="44" height="44"></a><a href="https://maps.app.goo.gl/gKFWYEULZvWdxrbv7" target="_blank" rel="noopener" aria-label="Google Maps" title="Google Maps"><img src="social-maps.png" alt="" width="44" height="44"></a><a class="gl rvw" href="https://g.page/r/CfoLPGCZDp0lEBM/review" target="_blank" rel="noopener" aria-label="Review us on Google" title="Review us on Google"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></a></nav>
 <script>
