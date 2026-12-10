@@ -331,21 +331,25 @@ function jpgSize(u){var i=2,n=u.length;while(i<n){if(u[i]!==255){i++;continue}va
 function loadLogo(){if(logoData!==null)return Promise.resolve(logoData);
  return fetch("pdf-logo.jpg").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){var u=new Uint8Array(b),d=jpgSize(u);logoData=d?{bytes:u,w:d[0],h:d[1]}:false;return logoData}).catch(function(){logoData=false;return false})}
 function fv(f,x){var n=Number(x),t=f.pre?inr(n):n.toLocaleString("en-IN");if(f.suf==="yrs")t+=n===1?" year":" years";else if(f.suf==="%")t+=" %";return t}
+function saved(){try{return JSON.parse(localStorage.getItem("fvLead")||"null")}catch(e){return null}}
+function prefill(){if(MFD){$("pmName").value="";$("pmMob").value="";return}var sv=saved();if(sv&&sv.n&&sv.m){$("pmName").value=sv.n;$("pmMob").value=sv.m}}
 function setMode(){var m=!!MFD;
  $("pmNameL").textContent=m?"Client name (optional)":"Your name";
  $("pmMobW").hidden=m;
  $("pmD").textContent=m?"Add your client's name to show on the PDF.":"Enter your details to download this illustration as a PDF.";
- $("pmC").innerHTML=m?"The name is printed as \u201cPrepared for\u201d on the PDF. No phone number is collected.":"By downloading, you agree that Finvestro may contact you by call or WhatsApp. <a href=\"privacy-policy.html\" target=\"_blank\" rel=\"noopener\">Privacy Policy</a>";
+ $("pmC").innerHTML=m?"The name is printed as \u201cPrepared for\u201d on the PDF. No phone number is collected.":"Your name and number are saved on this device only, so you need not enter them again. By downloading, you agree that Finvestro may contact you by call or WhatsApp. <a href=\"privacy-policy.html\" target=\"_blank\" rel=\"noopener\">Privacy Policy</a>";
  $("pmE").textContent=""}
-function openM(){setMode();modal.hidden=false;var n=$("pmName");setTimeout(function(){n.focus()},30)}
+function warm(){if(COUNTER_URL){try{fetch(COUNTER_URL,{mode:"no-cors"}).catch(function(){})}catch(e){}}}
+function openM(){setMode();warm();prefill();modal.hidden=false;var n=$("pmName");setTimeout(function(){n.focus()},30)}
 function closeM(){modal.hidden=true;busy=false;$("pmGo").disabled=false;$("pmGo").textContent="Download PDF"}
 function track(mode,id){try{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:"pdf_download",pdf_mode:mode,calculator:id})}catch(e){}}
 function sendLead(d){if(!LEAD_ENDPOINT)return;
- var b={_subject:"New Finvestro PDF Lead - "+d.plan,_template:"table",_captcha:"false",name:d.name,phone:d.mobile,source:"Calculator PDF download",calculator:d.plan,result:d.mainLabel+": "+d.mainValue,inputs:d.inputs.map(function(r){return r[0]+": "+r[1]}).join("; "),reference:d.ref,page:location.href};
+ var m=d.mfd,b={_subject:(m?"MFD PDF Download - ":"New Finvestro PDF Lead - ")+d.plan,_template:"table",_captcha:"false",source:m?"Calculator PDF (MFD mode)":"Calculator PDF download",calculator:d.plan,result:d.mainLabel+": "+d.mainValue,inputs:d.inputs.map(function(r){return r[0]+": "+r[1]}).join("; "),reference:d.ref,page:location.href};
+ if(m){b.client_name_on_pdf=d.name||"-"}else{b.name=d.name;b.phone=d.mobile}
  try{fetch(LEAD_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(b),keepalive:true}).catch(function(){})}catch(e){}}
 function save(bytes,fn){var bl=new Blob([bytes],{type:"application/pdf"}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},5000)}
 function getNo(c,m,name,mob,res){if(!COUNTER_URL)return Promise.resolve(0);
- var ac=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ac)ac.abort()},6000);
+ var ac=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ac)ac.abort()},15000);
  return fetch(COUNTER_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({mode:m?"mfd":"client",calculator:c.name+" Calculator",name:name,mobile:m?"":"+91 "+mob,result:res}),signal:ac?ac.signal:undefined})
   .then(function(r){return r.json()}).then(function(j){clearTimeout(t);return j&&j.n?j.n:0}).catch(function(){clearTimeout(t);return 0})}
 function go(){if(busy)return;var m=!!MFD,name=$("pmName").value.replace(/\s+/g," ").trim(),mob=$("pmMob").value.replace(/\D/g,""),err=$("pmE");
@@ -361,8 +365,8 @@ function go(){if(busy)return;var m=!!MFD,name=$("pmName").value.replace(/\s+/g,"
   if(lg){d.logo=lg.bytes;d.logoW=lg.w;d.logoH=lg.h}
   var bytes=FinPDF.build(d);save(bytes,"Finvestro-"+c.id+"-illustration-"+ymd+".pdf");
   track(m?"mfd":"client",c.id);
-  if(!m&&!$("pmBot").value)sendLead(d);
-  $("pmName").value="";$("pmMob").value="";closeM()
+  if(!$("pmBot").value)sendLead(d);
+  if(!m){try{localStorage.setItem("fvLead",JSON.stringify({n:name,m:mob}))}catch(x){}}else{$("pmName").value=""}closeM()
  }).catch(function(){err.textContent="Sorry, the PDF could not be created. Please try again.";busy=false;$("pmGo").disabled=false;$("pmGo").textContent="Download PDF"})}
 resEl.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#pdfBtn"))openM()});
 resEl.addEventListener("change",function(e){if(e.target&&e.target.id==="mfdChk"){MFD=e.target.checked;try{localStorage.setItem("fvMfd",MFD?"1":"0")}catch(x){}}});
