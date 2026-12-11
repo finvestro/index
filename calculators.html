@@ -364,10 +364,24 @@ function post(body,ms){var ac=window.AbortController?new AbortController():null,
  return fetch(COUNTER_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),keepalive:!ms,signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(t);return r})}
 function getNo(){if(!COUNTER_URL)return Promise.resolve(0);
  return post({action:"next"},5000).then(function(r){return r.json()}).then(function(j){return j&&j.n?j.n:0}).catch(function(){return 0})}
-function logRow(d,no){if(!COUNTER_URL)return;try{post({action:"log",n:no||"",mode:d.mfd?"mfd":"client",calculator:d.plan,name:d.name,mobile:d.mobile,result:d.mainLabel+": "+d.mainValue,ref:d.ref}).catch(function(){})}catch(e){}}
+function logRow(d,no){if(!COUNTER_URL)return;try{var b=d.rec||{};b.action="log";b.n=no||"";b.mode=d.mfd?"mfd":"client";b.calculator=d.plan;b.name=d.name;b.mobile=d.mobile;post(b).catch(function(){})}catch(e){}}
 function sendLead(d){if(!LEAD_ENDPOINT||d.mfd)return;
- var b={_subject:"New Finvestro PDF Lead - "+d.plan,_template:"table",_captcha:"false",name:d.name,phone:d.mobile,source:"Calculator PDF download",calculator:d.plan,result:d.mainLabel+": "+d.mainValue,inputs:d.inputs.map(function(r){return r[0]+": "+r[1]}).join("; "),reference:d.ref,page:location.href};
+ var b={_subject:"New Finvestro PDF Lead - "+d.plan,_template:"table",_captcha:"false",name:d.name,phone:d.mobile,source:"Calculator PDF download",calculator:d.plan,summary:d.rec?d.rec.summary:"",result:d.mainLabel+": "+d.mainValue,inputs:d.inputs.map(function(r){return r[0]+": "+r[1]}).join("; "),reference:d.ref,page:location.href};
  try{fetch(LEAD_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(b),keepalive:true}).catch(function(){})}catch(e){}}
+function rec(c,v,o){
+ var R=function(re){for(var i=0;i<o.rows.length;i++)if(re.test(o.rows[i][0]))return o.rows[i][1];return""},
+ N=function(t){var q=parseInt(String(t).replace(/[^\d]/g,""),10);return isNaN(q)?"":q},I=function(x){return inr(x)},pc=function(x){return x+"%"},
+ r={monthly:"",lump:"",target:"",ret:"",years:v.y,other:"",invested:"",gains:"",result:Math.round(o.val),rtype:o.label,summary:""},
+ infl=v.i>0?"Inflation "+v.i+"%":"";
+ if(c.id==="sip"){r.monthly=v.a;r.ret=pc(v.r);r.other=infl;r.invested=N(R(/^Total invested/));r.gains=N(R(/^Estimated gains/));r.summary="SIP "+I(v.a)+"/month for "+v.y+" yrs @ "+v.r+"% = "+I(o.val)}
+ else if(c.id==="lump"){r.lump=v.a;r.ret=pc(v.r);r.other=infl;r.invested=N(R(/^Amount invested/));r.gains=N(R(/^Estimated gains/));r.summary="Lumpsum "+I(v.a)+" for "+v.y+" yrs @ "+v.r+"% = "+I(o.val)}
+ else if(c.id==="swp"){r.lump=v.a;r.monthly=v.w;r.ret=pc(v.r);r.invested=v.a;r.other=[v.u>0?"Yearly increase in withdrawal "+I(v.u):"","Total withdrawn "+R(/^Total withdrawn/),"Lasts "+R(/^Lasts/)].filter(Boolean).join("; ");r.summary="SWP "+I(v.w)+"/month from "+I(v.a)+" for "+v.y+" yrs @ "+v.r+"%, balance "+I(o.val)}
+ else if(c.id==="stp"){r.lump=v.l;r.monthly=v.t;r.ret=pc(v.d)+" & "+pc(v.e);r.invested=v.l;r.gains=Math.round(o.val-v.l);r.other="Equity "+R(/^Equity fund value/)+"; Debt "+R(/^Debt fund balance/);r.summary="STP "+I(v.t)+"/month from "+I(v.l)+" debt fund for "+v.y+" yrs (debt "+v.d+"%, equity "+v.e+"%) = "+I(o.val)}
+ else if(c.id==="goal"){r.target=v.g;r.ret=pc(v.r);r.invested=N(R(/^Total invested/));r.gains=N(R(/^Estimated gains/));r.summary="Goal "+I(v.g)+" in "+v.y+" yrs @ "+v.r+"%, needs SIP "+I(o.val)+"/month"}
+ else if(c.id==="step"){r.monthly=v.a;r.ret=pc(v.r);r.other="Step-up "+v.s+"% every year";r.invested=N(R(/^Total invested/));r.gains=N(R(/^Estimated gains/));r.summary="Step-up SIP "+I(v.a)+"/month +"+v.s+"%/yr for "+v.y+" yrs @ "+v.r+"% = "+I(o.val)}
+ else if(c.id==="combo"){r.monthly=v.a;r.ret=v.r===v.q?pc(v.r):pc(v.r)+" & "+pc(v.q);r.years=v.y+" + "+v.h+" hold";r.other=infl;r.invested=N(R(/^Total invested/));r.gains=N(R(/^Total gains/));r.summary="SIP "+I(v.a)+"/month for "+v.y+" yrs, then hold "+v.h+" yrs @ "+v.r+"% = "+I(o.val)}
+ else if(c.id==="term"){r.other="Yearly expenses "+I(v.e)+"; Loans "+I(v.l)+"; Goals "+I(v.g)+"; Existing cover/savings "+I(v.s);r.summary="Term cover: expenses "+I(v.e)+"/yr for "+v.y+" yrs, loans "+I(v.l)+", goals "+I(v.g)+" = cover "+I(o.val)}
+ return r}
 function clean(x){return String(x).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
 function fname(d,c){var last=String(d.ref).split("-").pop().replace(/\D/g,"").slice(-4);return(clean(d.name)||"Client")+"-"+(clean(c.name)||"Calculator")+"-illustration-"+last+".pdf"}
 function save(bytes,fn){var bl=new Blob([bytes],{type:"application/pdf"}),u=URL.createObjectURL(bl),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},5000)}
@@ -378,7 +392,7 @@ function go(){if(busy)return;var m=!!MFD,name=$("pmName").value.replace(/\s+/g,"
  var c=CALCS[cur],v=vals[c.id],o=c.calc(v),big=o.text?o.text:inr(o.val),now=new Date(),ymd=""+now.getFullYear()+p2(now.getMonth()+1)+p2(now.getDate());
  var inf=c.f.filter(function(f){return/^Inflation/.test(f.label)})[0],zi=!!inf&&Number(v[inf.id])===0;
  var d={plan:c.name+" Calculator",name:name,mobile:m?"":ph.val,mfd:m,date:p2(now.getDate())+" "+MON[now.getMonth()]+" "+now.getFullYear(),ref:"",
-  inputs:c.f.filter(function(f){return!(zi&&f===inf)}).map(function(f){return[f.label,fv(f,v[f.id])]}),mainLabel:o.label,mainValue:big,rows:o.rows.filter(function(r){return!(zi&&/today/i.test(r[0]))}),note:o.note};
+  inputs:c.f.filter(function(f){return!(zi&&f===inf)}).map(function(f){return[f.label,fv(f,v[f.id])]}),rec:rec(c,v,o),mainLabel:o.label,mainValue:big,rows:o.rows.filter(function(r){return!(zi&&/today/i.test(r[0]))}),note:o.note};
  Promise.all([loadLogo(),getNo()]).then(function(r){
   var lg=r[0],no=r[1];
   d.ref="FIN-"+ymd+"-"+(no?(no<1000?("000"+no).slice(-4):no):"R"+(1000+Math.floor(Math.random()*9000)));
