@@ -361,7 +361,7 @@ function openM(){setMode();prefill();warm();modal.hidden=false;var n=$("pmName")
 function closeM(){modal.hidden=true;busy=false;$("pmGo").disabled=false;$("pmGo").textContent="Download PDF"}
 function track(mode,id){try{window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:"pdf_download",pdf_mode:mode,calculator:id})}catch(e){}}
 function post(body,ms){var ac=window.AbortController?new AbortController():null,t=ms?setTimeout(function(){if(ac)ac.abort()},ms):0;
- return fetch(COUNTER_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),keepalive:!ms,signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(t);return r})}
+ return fetch(COUNTER_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),signal:ac?ac.signal:undefined}).then(function(r){clearTimeout(t);return r})}
 function getNo(){if(!COUNTER_URL)return Promise.resolve(0);
  return post({action:"next"},5000).then(function(r){return r.json()}).then(function(j){return j&&j.n?j.n:0}).catch(function(){return 0})}
 function logRow(d,no){if(!COUNTER_URL)return;try{var b=d.rec||{};b.action="log";b.n=no||"";b.mode=d.mfd?"mfd":"client";b.calculator=d.plan;b.name=d.name;b.mobile=d.mobile;post(b).catch(function(){})}catch(e){}}
