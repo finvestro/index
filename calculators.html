@@ -323,11 +323,12 @@ function render(){var c=CALCS[cur],v=vals[c.id],o=c.calc(v),h="";setHead(c);setI
 buildTabs();buildInputs();render();
 window.addEventListener("hashchange",function(){var h=location.hash.slice(1);CALCS.forEach(function(k,i){if(k.id===h){cur=i;buildTabs();buildInputs();render();var t=document.getElementById("tabs");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}})});
 </script>
+<script src="config.js"></script>
 <script src="calculator-pdf.js"></script>
 <script>
 /* PDF download + lead (Finvestro) */
 var LEAD_ENDPOINT="https://formsubmit.co/ajax/finvestro.com@gmail.com";  /* same FormSubmit mailbox as the home page form */
-var COUNTER_URL="";  /* Google Apps Script web app URL (PDF counter + Google Sheet log). Empty = random reference number */
+var COUNTER_URL=window.FV_COUNTER_URL||"";  /* set once in config.js (not here) */
 (function(){
 var $=function(i){return document.getElementById(i)},modal=$("pdfModal"),logoData=null,busy=false;
 var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
