@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thank you | Finvestro</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.ico" sizes="any">
+<!-- GOOGLE ANALYTICS / GTM: paste your GA4 or GTM code here -->
+<!-- META PIXEL: paste your Meta Pixel base code here; the Lead event below then fires automatically -->
+<script>window.dataLayer=window.dataLayer||[];dataLayer.push({event:"generate_lead"});if(window.fbq)fbq("track","Lead");</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f4f7fc;color:#1f2937;line-height:1.5;text-align:center}
+.w{max-width:500px;margin:0 auto;padding:20px 16px}
+img{height:44px;width:auto}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(30,58,138,.1);padding:24px 18px;margin-top:16px;text-align:left}
+.tick{width:58px;height:58px;border-radius:50%;background:#2e7d32;color:#fff;font-size:1.9rem;line-height:58px;margin:0 auto 12px;text-align:center}
+h1{color:#1e3a8a;font-size:1.4rem;margin-bottom:8px;text-align:center}
+h2{color:#1e3a8a;font-size:1.05rem;margin-bottom:2px}
+.c{text-align:center}
+label{display:block;font-weight:600;font-size:.88rem;color:#1e3a8a;margin-top:12px}
+select{width:100%;margin-top:5px;padding:13px 10px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:1rem;background:#fff}
+.btn{display:block;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:700;text-decoration:none;margin-top:12px;color:#fff;text-align:center;width:100%;cursor:pointer}
+.wa{background:#25a244}.tel{background:#1e3a8a}.sv{background:#2e7d32}
+small{display:block;margin-top:20px;font-size:.78rem;color:#555;text-align:center}
+</style>
+</head>
+<body><div class="w">
+<a href="https://finvestro.com/"><img src="Finvestro_Logo.png" alt="Finvestro - The Investment Hub" width="156" height="44"></a>
+<div class="card c"><div class="tick">&#10003;</div>
+<h1>Thank you! We have your details.</h1>
+<p><b>Our team will call you within 30 minutes</b> (during working hours). Please keep your phone nearby.</p>
+<a class="btn wa" href="https://wa.me/919166646162?text=Hello%2C%20I%20would%20like%20to%20know%20more%20about%20SIP." target="_blank" rel="noopener">&#128172; Message us on WhatsApp</a>
+<a class="btn tel" href="tel:+919166646162">&#128222; Call us now</a></div>
+<div class="card" id="opt" hidden>
+<h2>Help us prepare for your call</h2><p style="font-size:.85rem;color:#555">Optional, takes 10 seconds.</p>
+<label for="g">What are you investing for?</label><select id="g"><option value="">Select (optional)</option><option>Child's education</option><option>Retirement</option><option>Buying a home</option><option>Wealth creation</option><option>Emergency fund</option></select>
+<label for="t">How would you like to invest?</label><select id="t"><option value="">Select (optional)</option><option>Monthly SIP</option><option>One-time lumpsum</option><option>Not sure yet</option></select>
+<label for="a">Approximate amount</label><select id="a"><option value="">Select (optional)</option><option>Up to ₹5,000 per month</option><option>₹5,000 - ₹25,000 per month</option><option>Above ₹25,000 per month</option><option>Lumpsum up to ₹2 lakh</option><option>Lumpsum above ₹2 lakh</option></select>
+<label for="ct">Best time to call</label><select id="ct"><option value="">Anytime</option><option>Morning (9 to 12)</option><option>Afternoon (12 to 4)</option><option>Evening (4 to 7)</option></select>
+<button class="btn sv" id="sv" type="button">Send these details</button><p id="ok" style="text-align:center;color:#2e7d32;font-weight:600;margin-top:8px"></p>
+</div>
+<p style="margin-top:16px"><a href="calculators.html" style="color:#1e3a8a">Try our free calculators</a> | <a href="https://finvestro.com/" style="color:#1e3a8a">Home</a></p>
+<small><b>Mutual fund investments are subject to market risks, read all scheme related documents carefully.</b><br>Finvestro | ARN-318624 | AMFI Registered Mutual Fund Distributor</small>
+</div>
+<script>
+(function(){var L=null;try{L=JSON.parse(sessionStorage.getItem("fvl")||"null")}catch(e){}
+if(!L||!L.p)return;var $=function(i){return document.getElementById(i)};$("opt").hidden=false;
+$("sv").onclick=function(){var b={_subject:"Lead details update - "+L.n+" ("+L.p+")",_template:"table",_captcha:"false",source:"Thank-you page (optional details)",name:L.n,phone:L.p,goal:$("g").value||"-",investment_type:$("t").value||"-",amount:$("a").value||"-",best_call_time:$("ct").value||"Anytime"};
+$("sv").disabled=true;
+fetch("https://formsubmit.co/ajax/finvestro.com@gmail.com",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw 0;$("ok").textContent="Thank you! This helps us serve you better.";$("sv").hidden=true}).catch(function(){$("sv").disabled=false;$("ok").style.color="#b91c1c";$("ok").textContent="Could not send. You can skip this, we will still call you."})}})();
+</script>
+</body>
+</html>
